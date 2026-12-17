@@ -34,21 +34,20 @@ void writeLog(std::ofstream& logFile, const std::string& msg) {
     }
 }
 
-bool isDelimiter(char c) {
-    return c == ' ' || c == ',' || c == '.' || c == '!' || c == '?' ||
-        c == ';' || c == ':' || c == '-' || c == '\t';
+bool isDelimiter(char c, const std::string& delimiters) {
+    return delimiters.find(c) != std::string::npos;
 }
 
-std::string reverseWords(const std::string& line) {
+std::string reverseWords(const std::string& line, const std::string& delimiters) {
     std::vector<std::string> parts;
     std::vector<bool> isWord;
     std::vector<std::string> words;
 
     size_t i = 0;
     while (i < line.size()) {
-        bool delim = isDelimiter(line[i]);
+        bool delim = isDelimiter(line[i], delimiters);
         std::string part;
-        while (i < line.size() && isDelimiter(line[i]) == delim) {
+        while (i < line.size() && isDelimiter(line[i], delimiters) == delim) {
             part += line[i];
             i++;
         }
@@ -64,12 +63,10 @@ std::string reverseWords(const std::string& line) {
     for (size_t j = 0; j < parts.size(); j++) {
         if (isWord[j]) {
             res += words[wordIdx--];
-        }
-        else {
+        } else {
             res += parts[j];
         }
     }
-
     return res;
 }
 
@@ -77,8 +74,12 @@ int main() {
     std::ofstream logFile("log.txt");
     try {
         logFile.imbue(std::locale("ru_RU.UTF-8"));
-    }
-    catch (...) {}
+    } catch (...) {}
+
+    std::string delimiters;
+    std::cout << "Введите символы-разделители: ";
+    std::getline(std::cin, delimiters);
+    writeLog(logFile, "user entered delimiters: \"" + delimiters + "\"");
 
     writeLog(logFile, "opening file \"input.txt\"");
     std::ifstream inFile("input.txt");
@@ -103,7 +104,7 @@ int main() {
     while (std::getline(inFile, line)) {
         writeLog(logFile, "got line: \"" + line + "\"");
         writeLog(logFile, "reversing words in line");
-        std::string res = reverseWords(line);
+        std::string res = reverseWords(line, delimiters);
         writeLog(logFile, "result: \"" + res + "\"");
         writeLog(logFile, "writing result to \"output.txt\"");
         outFile << res << "\n";
@@ -113,6 +114,5 @@ int main() {
     outFile.close();
     writeLog(logFile, "program has ended with code 0");
     logFile.close();
-
     return 0;
 }
