@@ -2,6 +2,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <algorithm>
 #include <chrono>
 #include <ctime>
 #include <iomanip>
@@ -39,35 +40,41 @@ bool isDelimiter(char c, const std::string& delimiters) {
 }
 
 std::string reverseWords(const std::string& line, const std::string& delimiters) {
-    std::vector<std::string> parts;
-    std::vector<bool> isWord;
     std::vector<std::string> words;
+    std::string word = "";
 
-    size_t i = 0;
-    while (i < line.size()) {
-        bool delim = isDelimiter(line[i], delimiters);
-        std::string part;
-        while (i < line.size() && isDelimiter(line[i], delimiters) == delim) {
-            part += line[i];
-            i++;
-        }
-        parts.push_back(part);
-        isWord.push_back(!delim);
-        if (!delim) {
-            words.push_back(part);
-        }
-    }
-
-    std::string res;
-    int wordIdx = static_cast<int>(words.size()) - 1;
-    for (size_t j = 0; j < parts.size(); j++) {
-        if (isWord[j]) {
-            res += words[wordIdx--];
+    for (char c : line) {
+        if (isDelimiter(c, delimiters)) {
+            if (!word.empty()) {
+                words.push_back(word);
+                word = "";
+            }
         } else {
-            res += parts[j];
+            word += c;
         }
     }
-    return res;
+    if (!word.empty()) {
+        words.push_back(word);
+    }
+
+    std::reverse(words.begin(), words.end());
+
+    std::string newtext = "";
+    int count = 0;
+    bool inwords = false;
+
+    for (char c : line) {
+        if (isDelimiter(c, delimiters)) {
+            newtext += c;
+            inwords = false;
+        } else if (!inwords) {
+            newtext += words[count];
+            count += 1;
+            inwords = true;
+        }
+    }
+
+    return newtext;
 }
 
 int main() {
